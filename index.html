@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Poesjes in de regen</title>
-<meta name="claude:search" content="Rekenspel in het Nederlands om de maaltafels en deeltafels te oefenen. Opgaven vallen als regendruppels op vijf poesjes onder een paraplu; de speler typt het antwoord op een eigen cijferklavier en een laserstraal schiet de juiste druppel weg. Tafels, soort opgaven, niveau, tempo en speelduur zijn instelbaar. Geïllustreerde regenachtige straat, geschikt voor tablet, telefoon en computer. Ook: tafels van vermenigvuldiging, delen, maaltafelspel.">
+<meta name="claude:search" content="Rekenspel in het Nederlands om de maaltafels en deeltafels te oefenen. Opgaven vallen als regendruppels op vijf poesjes onder een paraplu; de speler typt het antwoord op een eigen cijferklavier en bevestigt met OK zap!; een laserstraal schiet dan de juiste druppel weg. Tafels, soort opgaven, niveau, tempo en speelduur zijn instelbaar. Geïllustreerde regenachtige straat, geschikt voor tablet, telefoon en computer. Ook: tafels van vermenigvuldiging, delen, maaltafelspel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* Kleur: stormachtig blauwgroen (lucht), regenjasgeel (paneel), koraalrood (accent). Eén palet voor licht en donker. */
@@ -103,7 +103,8 @@ h1{position:absolute;left:0;right:0;top:7%;text-align:center;padding:0 16px;colo
 .drop.sel svg path:first-child{fill:var(--geel)}.drop.sel .sh{fill:#f0a921}
 .drop.bad{z-index:4}
 .drop.bad svg path:first-child{fill:#ffd9d3}.drop.bad .sh{fill:#f5a79c}
-.feedback .drop:not(.bad){visibility:hidden}
+.drop.bad svg,.drop.bad b{scale:1.12}
+.drop.bad b{white-space:pre;line-height:1.12;top:66%}
 .fx{position:absolute;pointer-events:none;width:var(--dw);height:var(--dw);opacity:0;animation:splash .7s ease-out}
 .fx.pts{color:#fff;font-weight:700;font-size:30px;text-align:center;text-shadow:0 2px 0 var(--ink);animation:pts 1.1s ease-out}
 @keyframes splash{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.35)}}
@@ -180,7 +181,7 @@ summary{cursor:pointer;min-height:50px;padding:12px 0;font-weight:600}
 #ask b{font-size:40px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #ask u{text-decoration:none;display:inline-block;min-width:1.25em;border-bottom:5px solid var(--rood);line-height:1}
 .held #ask>*{visibility:hidden}
-#ask.bad{background:#ffd9d3}#ask.bad b{font-size:34px}
+#ask.bad{background:#ffd9d3}#ask.bad b{font-size:34px}#ask em{font-style:normal;font-weight:600;font-size:19px;line-height:1.1}
 #gun{position:absolute;z-index:8;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none}
 #gun svg{display:block;width:100%;height:100%;overflow:visible}
 #gun .barrel{transition:transform .09s}
@@ -194,7 +195,8 @@ summary{cursor:pointer;min-height:50px;padding:12px 0;font-weight:600}
 #keys button{background:var(--wit);border-radius:15px;font-size:30px;font-weight:600;box-shadow:0 4px 0 #d39c12;padding:0;touch-action:none}
 #keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #d39c12}
 #keys .wis{grid-area:wis;font-size:19px;background:var(--geel2)}
-#keys .ok{grid-area:ok;background:var(--rood);color:#fff;font-size:25px;box-shadow:0 4px 0 #8d2219}
+#keys .ok{grid-area:ok;background:var(--rood);color:#fff;font-size:24px;line-height:1;box-shadow:0 4px 0 #8d2219}
+#keys .ok small{display:block;font-size:19px;margin-top:2px}
 #pad.off #keys button{opacity:.55}
 @media(min-width:700px) and (max-aspect-ratio:1/1){#pad{max-width:760px;width:100%;margin:0 auto}#keys{grid-template-rows:repeat(2,74px)}}
 @media(min-aspect-ratio:1/1){
@@ -245,11 +247,12 @@ summary{cursor:pointer;min-height:50px;padding:12px 0;font-weight:600}
 <script>
 {
 const $=i=>document.getElementById(i), app=$('app'), stage=$('stage');
-const DEF={tables:[2,5,10],op:'x',level:1,slow:15,fast:3,mins:10,sound:true,top:0,v:3};
+const DEF={tables:[2,5,10],op:'x',level:1,slow:15,fast:3,mins:5,sound:true,top:0,v:4};
 const KEY='poesjes-in-de-regen';
 let P={...DEF};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');
- if(!(o.v>=3)){if(o.slow==10)delete o.slow;delete o.v} // oude standaard (10 s) wordt de nieuwe (15 s)
+ const v=o.v||0;delete o.v; // vroegere standaardwaarden worden de nieuwe
+ if(v<3&&o.slow==10)delete o.slow;if(v<4&&o.mins==10)delete o.mins;
  delete o.bonus;delete o.think;P={...DEF,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const maxLevel=()=>P.slow-P.fast+1;                       // elk niveau is één seconde sneller
@@ -383,9 +386,9 @@ function measure(){const W=stage.clientWidth,H=stage.clientHeight,l=W/5,sh=Math.
  (G.drops||[]).forEach(place);aimRest()}
 const bottom=d=>geo.y0+d.p*(geo.cat-geo.dh*.97-geo.y0)+geo.dh*.97;
 function place(d){d.el.style.left=geo.l*(d.lane+.5)-geo.dw/2+'px';d.el.style.transform=`translateY(${bottom(d)-geo.dh*.97}px)`}
-function label(d,t,say){const b=d.el.querySelector('b');b.textContent=t;b.style.fontSize=`calc(var(--dw)*${t.length<6?.29:t.length<8?.235:.205})`;d.el.setAttribute('role','img');d.el.setAttribute('aria-label',say)}
+function label(d,t,say,len=t.length){const b=d.el.querySelector('b');b.textContent=t;b.style.fontSize=`calc(var(--dw)*${len<6?.29:len<8?.235:.205})`;d.el.setAttribute('role','img');d.el.setAttribute('aria-label',say)}
 const view=v=>{app.classList.toggle('menu',v=='menu');$('set').hidden=v!='menu';$('pad').hidden=v=='menu';measure()};
-function flags(){app.classList.toggle('feedback',G.mode=='feedback');app.classList.toggle('still',held);$('bPause').disabled=!['fall','wait'].includes(G.mode);app.classList.toggle('held',held);
+function flags(){app.classList.toggle('still',held);$('bPause').disabled=!['fall','wait'].includes(G.mode);app.classList.toggle('held',held);
  $('pad').classList.toggle('off',!['fall','bonus'].includes(G.mode))}
 function cats(){G.spots.forEach((s,i)=>{const c=spotEl[i].classList;c.toggle('gone',!s.cat);c.toggle('nou',s.cat&&!s.umb);if(!s.cat)c.remove('nou','backcat','backumb');if(!s.umb)c.remove('backumb');if(s.umb||!s.cat)c.remove('lostumb')})}
 function startGame(){
@@ -395,7 +398,7 @@ function startGame(){
  hideCard();view('game');startRound()}
 function startRound(){
  G.round++;G.level=Math.min(maxLevel(),G.base+G.round-1);G.T=tempo(G.level);
- G.spawned=0;G.res=[];G.failed=[];G.wait=.4;G.lane=-1;G.due=0;G.wis=0;G.gone=[];typed='';G.mode='fall';
+ G.spawned=0;G.res=[];G.failed=[];G.wait=.4;G.lane=-1;G.last=0;G.gone=[];G.msg=null;typed='';G.mode='fall';
  hideCard();$('bonus').hidden=true;hud();ask();flags()}
 function clearDrops(){(G.drops||[]).forEach(d=>d.el.remove());G.drops=[];document.querySelectorAll('.fx').forEach(e=>e.remove())}
 function hud(){
@@ -415,10 +418,9 @@ function spawn(){
  const el=document.createElement('div');el.className='drop';el.innerHTML=DROP+'<b></b>';
  const d={el,lane:pick(L),p:0,q:draw(G.drops.map(d=>d.q))};G.lane=d.lane;
  label(d,d.q.txt,d.q.say);$('drops').append(el);G.drops.push(d);G.spawned++;place(d);return true}
-function ask(msg,bad){const a=$('ask');a.classList.toggle('bad',!!bad);
- if(msg){a.innerHTML=msg;return}
- const q=G.mode=='bonus'?G.bq.txt+' = ':'';
- a.innerHTML=G.mode=='bonus'||typed?`<b>${q}<u>${typed||'&nbsp;'}</u></b>`:G.mode=='fall'?'<span>Typ het antwoord van een druppel.</span>':''}
+function ask(){const a=$('ask'),m=G.msg,q=G.mode=='bonus'?G.bq.txt+' = ':'';a.classList.toggle('bad',!!m);
+ if(m&&!typed){a.innerHTML=`<div>${m.n} is niet juist.<br><b>${m.txt}</b></div>`;return}
+ a.innerHTML=(m?`<em>${m.txt}</em>`:'')+(G.mode=='bonus'||typed?`<b>${q}<u>${typed||'&nbsp;'}</u></b>`:G.mode=='fall'?'<span>Typ een antwoord en druk op OK zap!</span>':'')}
 function fx(x,y,html,cls=''){const e=document.createElement('div');e.className='fx '+cls;e.style.left=x-geo.dw/2+'px';e.style.top=y-geo.dw/2+'px';e.innerHTML=html;$('drops').append(e);later(1.2,()=>e.remove())}
 const SPL='<svg viewBox="0 0 100 100"><g fill="#f3fcff" stroke="#12303f" stroke-width="2"><circle cx="50" cy="26" r="9"/><circle cx="22" cy="40" r="7"/><circle cx="78" cy="40" r="7"/><circle cx="32" cy="66" r="6"/><circle cx="68" cy="66" r="6"/></g></svg>';
 function drop(d){d.el.remove();G.drops=G.drops.filter(x=>x!=d)}
@@ -434,58 +436,53 @@ function laser(el){const t=box(el),x=t.x+t.w/2,y=t.y+t.h*.64,L=`M${gun.x} ${gun.
  $('beam').innerHTML=`<g fill="none" stroke-linecap="round"><path d="${L}" stroke="#ff5a48" stroke-width="16" opacity=".45"/><path d="${L}" stroke="#ff5a48" stroke-width="8"/><path d="${L}" stroke="#fff" stroke-width="3.500"/><circle cx="${x}" cy="${y}" r="${t.w*.2}" fill="#fff" opacity=".7"/></g>`;
  later(.45,()=>{$('beam').innerHTML='';aimRest()})}
 
-/* typen: een juist antwoord schiet meteen; een getal dat nergens bij past telt na even wachten (of met OK) als fout */
-const live=()=>G.mode=='bonus'?[{p:0,q:G.bq}]:G.drops;
+/* typen: pas de knop OK zap! bevestigt, juist of fout */
+const live=()=>G.mode=='bonus'?[{p:0,q:G.bq}]:G.drops.filter(d=>!d.fb); // zonder druppels die net het juiste antwoord tonen
 const match=()=>live().filter(d=>String(d.q.ans)==typed).sort((a,b)=>b.p-a.p)[0];
-const grows=l=>l.some(d=>{const a=String(d.q.ans);return a!=typed&&a.startsWith(typed)}); // kan nog een ander antwoord worden
+const starts=a=>String(a).startsWith(typed);
 function key(k){
  if(held||G.mode!='fall'&&G.mode!='bonus')return;
- if(k=='wis'){if(!typed)return;
-  if(!match()&&!grows(live())&&++G.wis>1)return judge();   // één verbetering is gratis, daarna telt een gok als fout
-  typed=typed.slice(0,-1);G.due=0;return ask()}
  if(k=='ok'){if(typed)return judge();const a=$('ask');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');return}
- if(typed.length>2)return;
- typed=(typed=='0'?'':typed)+k;ask();
- const m=match(),g=grows(live());
- if(m&&!g)return shoot(m);
- G.due=m?.8:g?3:1.5}
-function judge(){G.due=0;const m=match();if(m)return shoot(m);
+ if(k=='wis')typed=typed.slice(0,-1);
+ else{
+  // een half getypt antwoord van een druppel die intussen gevallen is, niet verder aanvullen
+  if(typed&&G.gone.some(g=>g.t>=G.last&&G.clock-g.t>1.5&&starts(g.ans))&&!live().some(d=>starts(d.q.ans)))typed='';
+  if(typed.length>2)return;
+  typed=(typed=='0'?'':typed)+k}
+ G.last=G.clock;ask()}
+function judge(){const m=match();if(m)return shoot(m);
  if(G.mode=='bonus')return bonusEnd(false);
- const late=G.gone.some(g=>G.clock-g.t<2.5&&String(g.ans).startsWith(typed)); // druppel was net gevallen: niet aanrekenen
- if(late||!G.drops.length){typed='';return ask()}
+ // net gevallen druppel of nagetypt voorbeeldantwoord: niet aanrekenen
+ const late=G.gone.some(g=>G.clock-g.t<2.5&&String(g.ans)==typed)||G.drops.some(d=>d.fb&&String(d.q.ans)==typed);
+ if(late||!live().length){typed='';return ask()}
  wrong()}
 function shoot(d){
- typed='';G.due=0;G.wis=0;
+ typed='';
  if(G.mode=='bonus'){laser($('bonus').firstChild);SFX.ok();G.mode='wait';flags();later(.45,()=>bonusEnd(true));return}
  const pts=10*G.level,x=geo.l*(d.lane+.5);G.ok++;G.score+=pts;G.res.push('ok');SFX.ok();laser(d.el);
  fx(x,bottom(d)-geo.dh*.4,SPL);fx(x,bottom(d)-geo.dh*.45,'+'+pts,'pts');
  drop(d);hud();ask();check()}
-const FB=1.9; // feedback in seconden; de foute druppel valt intussen gewoon door
-function wrong(){ // hoort bij de druppel waarvan het antwoord het dichtst bij het getypte getal ligt
- const n=+typed,d=[...G.drops].sort((a,b)=>Math.abs(a.q.ans-n)-Math.abs(b.q.ans-n)||b.p-a.p)[0],q=d.q;
- G.bad++;G.failed.push(q);G.mode='feedback';G.wis=0;typed='';SFX.bad();G.fb={d,q,t:0};
- d.el.classList.add('bad');label(d,'= '+q.ans,`Het juiste antwoord is ${q.ans}`);
- ask(`<div>${n} is niet juist.<br><b>${q.txt} = ${q.ans}</b></div>`,true);flags()}
-function feedback(dt){
- const f=G.fb,d=f.d;f.t+=dt;
- if(G.drops.includes(d)){d.p+=dt/G.T;move(d,true)}
- if(f.t<FB)return;
- if(G.drops.includes(d)){d.q=draw([f.q,...G.drops.map(x=>x.q)]);label(d,d.q.txt,d.q.say);d.el.classList.remove('bad')}
- G.fb=null;if(!alive())return lost();
- G.mode='fall';ask();flags();check()}
+const FB=1.9; // feedback in seconden; intussen valt alles gewoon verder
+function wrong(){ // een fout telt voor de onderste druppel; die toont even de opgave met het juiste antwoord
+ const d=live().sort((a,b)=>b.p-a.p)[0],q=d.q;
+ G.bad++;G.failed.push(q);d.fb=FB;G.msg={n:+typed,txt:`${q.txt} = ${q.ans}`,t:FB};typed='';SFX.bad();
+ d.el.classList.add('bad');label(d,`${q.txt}\n= ${q.ans}`,`${q.say} is ${q.ans}`,q.txt.length);ask()}
+function renew(d){d.fb=0;G.gone.push({ans:d.q.ans,t:G.clock});d.q=draw(G.drops.map(x=>x.q));label(d,d.q.txt,d.q.say);d.el.classList.remove('bad')}
 const alive=()=>G.spots.some(s=>s.cat);
-function move(d,counted){place(d);const s=G.spots[d.lane];if(bottom(d)<(s.umb?geo.umb:geo.cat))return false;hit(d,s,counted);return true}
-function hit(d,s,counted){ // counted: de opgave is al als fout geteld
- if(!counted){G.miss++;G.failed.push(d.q);G.gone.push({ans:d.q.ans,t:G.clock})}
+function move(d){place(d);const s=G.spots[d.lane];if(bottom(d)<(s.umb?geo.umb:geo.cat))return false;hit(d,s);return true}
+function hit(d,s){
+ if(!d.fb){ // tijdens de feedback is de opgave al als fout geteld
+  G.miss++;G.failed.push(d.q)}
+ G.gone.push({ans:d.q.ans,t:G.clock});
  G.res.push('mis');fx(geo.l*(d.lane+.5),bottom(d)-geo.dh*.25,SPL);
  if(s.umb){s.umb=false;spotEl[d.lane].classList.add('lostumb');SFX.umb()}else{s.cat=false;SFX.meow()}
  drop(d);cats();hud();
- if(!counted){if(typed&&String(d.q.ans).startsWith(typed)&&!match()&&!grows(G.drops)){typed='';G.due=0;ask()}alive()?check():lost()}}
+ alive()?check():lost()}
 function lost(){clearDropsKeepFx();typed='';G.mode='wait';ask();flags();later(1.8,lose)}
 function clearDropsKeepFx(){G.drops.forEach(d=>d.el.remove());G.drops=[]}
-function check(){if(G.spawned==N&&!G.drops.length){G.mode='wait';ask();flags();later(1.1,roundEnd)}}
+function check(){if(G.spawned==N&&!G.drops.length){G.mode='wait';ask();flags();later(Math.max(1.1,G.msg?G.msg.t:0),roundEnd)}}
 function rain(dt){
- for(const d of [...G.drops]){d.p+=dt/G.T;if(move(d)&&G.mode!='fall')return}
+ for(const d of [...G.drops]){d.p+=dt/G.T;if(move(d)){if(G.mode!='fall')return}else if(d.fb&&(d.fb-=dt)<=0)renew(d)}
  G.wait-=dt;if(!G.drops.length)G.wait=Math.min(G.wait,.5);
  if(G.spawned<N&&G.wait<=0&&spawn())G.wait=Math.max(3,G.T*.35)*(1+Math.random()*.25)} // minstens 3 s tussen twee druppels, of sneller als de lucht leeg is
 
@@ -517,7 +514,7 @@ function roundEnd(){
  G.bq=pick(G.failed);
  card(`<h2>Ronde ${G.round} gehaald!</h2><p>${ok} van de ${N} druppels opgelost.</p><p>Bonusronde: los één moeilijke opgave opnieuw op binnen ${String(bonusTime()).replace('.',',')} seconden.${r?` Zo verdien je een ${r.t=='cat'?'poesje':'paraplu'} terug.`:''}</p>`,[['Start de bonus',bonusStart]])}
 function bonusStart(){
- hideCard();G.mode='bonus';typed='';G.due=0;G.wis=0;G.bt=bonusTime();
+ hideCard();G.mode='bonus';typed='';G.msg=null;G.bt=bonusTime();
  $('bonus').innerHTML=`<div class="drop sel">${DROP}<b></b></div><div id="bar"><i></i></div>`;$('bonus').querySelector('b').textContent=G.bq.txt;$('bonus').hidden=false;ask();flags()}
 function bonusEnd(good){
  if(G.mode!='bonus'&&!good)return;G.mode='card';typed='';$('bonus').hidden=true;const q=G.bq;ask();flags();
@@ -539,19 +536,19 @@ function lose(){
 function menu(){timers=[];$('beam').innerHTML='';clearDrops();held=false;hideCard();$('bonus').hidden=true;G={mode:'menu',drops:[],spots:CATS.map(()=>({cat:true,umb:true}))};spotEl.forEach(s=>s.classList.remove('gone','nou','lostumb','backcat','backumb'));flags();view('menu');paint()}
 
 /* ---------- pauze ---------- */
-function hold(force){ if(held||!(force?['fall','feedback','wait']:['fall','wait']).includes(G.mode))return;held=true;flags();
+function hold(){ if(held||!['fall','wait'].includes(G.mode))return;held=true;flags();
  card('<h2>Pauze</h2><p>De poesjes wachten op je.</p>',[['Speel verder',()=>{held=false;hideCard();flags()}],['Stop het spel',menu]])}
-$('bPause').onclick=()=>hold();
-document.addEventListener('visibilitychange',()=>document.hidden&&hold(true));
+$('bPause').onclick=hold;
+document.addEventListener('visibilitychange',()=>document.hidden&&hold());
 
 /* ---------- klavier ---------- */
-$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','0','wis','ok'].map(k=>`<button type="button" data-key="${k}" ${k.length>1?`class="${k}"`:`style="grid-area:k${k}"`}>${k=='wis'?'Wis':k=='ok'?'OK':k}</button>`).join('');
+$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','0','wis','ok'].map(k=>`<button type="button" data-key="${k}" ${k.length>1?`class="${k}"`:`style="grid-area:k${k}"`}>${k=='wis'?'Wis':k=='ok'?'OK<small>zap!</small>':k}</button>`).join('');
 $('keys').onpointerdown=e=>{const b=e.target.closest('button');if(b){e.preventDefault();key(b.dataset.key)}};
 $('keys').onclick=e=>{const b=e.target.closest('button');if(b&&!e.detail)key(b.dataset.key)};
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key=='Escape')return hold();
- if(!['fall','bonus','feedback'].includes(G.mode)||held)return;
+ if(!['fall','bonus'].includes(G.mode)||held)return;
  const k=/^\d$/.test(e.key)?e.key:e.key=='Enter'?'ok':e.key=='Backspace'||e.key=='Delete'?'wis':null;
  if(k&&!e.repeat){e.preventDefault();key(k)}});
 
@@ -560,11 +557,10 @@ let prev=0;
 function tick(t){
  const dt=Math.min(.1,(t-prev)/1000||0);prev=t;
  if(!held&&G.mode!='menu'){
-  if(['fall','feedback'].includes(G.mode)){G.clock+=dt;clockTxt()}
+  if(G.mode=='fall'){G.clock+=dt;clockTxt()}
   if(G.mode=='fall')rain(dt);
-  else if(G.mode=='feedback')feedback(dt);
   else if(G.mode=='bonus'){G.bt-=dt;const i=$('bar').firstChild;i.style.transform=`scaleX(${Math.max(0,G.bt/bonusTime())})`;if(G.bt<=0)bonusEnd(false)}
-  if(G.due>0&&(G.mode=='fall'||G.mode=='bonus')&&(G.due-=dt)<=0)judge();
+  if(G.msg&&(G.msg.t-=dt)<=0){G.msg=null;ask()}
   for(const x of [...timers])if((x.s-=dt)<=0&&timers.includes(x)){timers=timers.filter(y=>y!=x);x.f()}
  }
  requestAnimationFrame(tick)}
